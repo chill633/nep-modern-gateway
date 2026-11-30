@@ -1121,6 +1121,19 @@ in ~/Working:
   it.** The user's decision: that card stays as it is, without the
   gateway setup (README 7/7a), as a test system and emergency spare; it
   won't go into production. Don't propose setting it up unless asked.
+- **Spare's card rewritten 2026-11-30** (the user's request: a fresh card
+  for the spare gateway with the current network): build tree synced to
+  27860a3 (only zlg-chroot, zlg-admin, nep-mqtt, php-fpm.conf had
+  changed); U-Boot and kernel from 11-15 reused; rootfs + image by the
+  user (image 12:08). Checked without root: sha256/xz OK, SPL/U-Boot
+  offsets, zImage + DTB = build, Debian 13, 6.12.115, hostname m6g2c,
+  wpa conf 600 for the IoT network (WPA-PSK; psk hash = the New unit's),
+  passphrase in neither partition, local-ntp.conf NTP=10.20.60.1,
+  /usr/local/share/zlg = the tree (+ zlg-time.so). Written by the user
+  with tools/write-sdcard.sh to /dev/sdb (TS4 reader, 29.1 GB); the card
+  then showed the image's layout (PARTUUID 4d364732, rootfs 1.9 GB, grows
+  at first boot). Fresh system (debian/debian, forced change); no
+  gateway setup (README 7/7a). Not booted yet.
 - **Fresh OS on a new SSD (2026-11-15 evening):** Ubuntu 26.10 again;
   ~/Working, including the build tree, survived. The user installed README
   1's packages (19 were missing, qemu-user + qemu-user-binfmt in place of
