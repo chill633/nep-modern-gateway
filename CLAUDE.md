@@ -1182,8 +1182,9 @@ come with php8.5-common); shellcheck 0.11.0; python3-paho-mqtt 2.1.0,
 mosquitto + mosquitto-clients (service disabled: start a broker by hand
 for nep-mqtt tests, don't use the user's HA); Firefox snap with
 /snap/bin/geckodriver. Already there: qemu-user + binfmt,
-gcc-arm-linux-gnueabihf, dtc, debugfs, jq, gh. No sshpass (SSH to the
-board is by key). First run: all 19 kit PHP files pass php -l, nep-mqtt
+gcc-arm-linux-gnueabihf, dtc, debugfs, jq, gh. sshpass 1.10 (installed
+by the user 2026-11-30; SSH to both SD systems is by key, so it's only
+for a board without the key, e.g. a fresh card or NEP's factory system). First run: all 19 kit PHP files pass php -l, nep-mqtt
 compiles, shellcheck -S warning on zlg-chroot and the install scripts
 gives only two SC2043 (deliberate one-item loops in zlg-chroot).
 Before 2026-11-21 there was no PHP here (zlg-admin was linted on the
