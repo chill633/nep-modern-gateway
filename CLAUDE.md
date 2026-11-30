@@ -1132,8 +1132,19 @@ in ~/Working:
   /usr/local/share/zlg = the tree (+ zlg-time.so). Written by the user
   with tools/write-sdcard.sh to /dev/sdb (TS4 reader, 29.1 GB); the card
   then showed the image's layout (PARTUUID 4d364732, rootfs 1.9 GB, grows
-  at first boot). Fresh system (debian/debian, forced change); no
-  gateway setup (README 7/7a). Not booted yet.
+  at first boot). Booted the same day in the spare (the Old unit) at
+  **10.20.60.136** on the IoT network; the LCD showed the console because
+  a fresh card has no gateway setup. Set up the same day at the user's
+  request (SSH key copied by the user; root steps by the user):
+  /etc/default/zlg copied from the New unit first (local-only, weewx,
+  port 80, MI writes 0), time zone, install.sh, zlg-import (firmware check
+  passed; hostname NEP-xxxxx), zlg.target, install-web.sh + --switch,
+  --set-mi-password. Checked: zlg-hmi/plc/pctrl/cron/web/web-fpm/admin
+  running, nothing failed, zlg-mqtt skipped, no outside connections,
+  every page 200 (/wifi, /misetup redirect), footer 1.10-chill633,
+  weather fetched 12:32 (before install-web.sh it was skipped: the
+  weather setup needs the PHP 8.4 wrapper). nep-mqtt not installed on
+  the spare (7b, optional). plc_id.conf empty, so no inverter traffic.
 - **Fresh OS on a new SSD (2026-11-15 evening):** Ubuntu 26.10 again;
   ~/Working, including the build tree, survived. The user installed README
   1's packages (19 were missing, qemu-user + qemu-user-binfmt in place of
