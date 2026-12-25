@@ -121,6 +121,15 @@ over work/rootfs-trixie and run with qemu-arm-static -L (TCP instead of unix
 sockets, host paths in lighttpd.conf, no chroot as non-root). Every page
 renders; remaining warnings were missing test data.
 
+Manage Layout changes not showing on the Overview (2026-12-25, the user's
+report): saving worked; the Overview fetched static/local/<n>_pos/ and
+zoom/ without a timestamp (Manage Layout adds one), and lighttpd sends
+Last-Modified but no Cache-Control, so browsers may reuse an old copy (by
+heuristic up to ~10 % of the file's age: days). zlg-web-port now adds the
+timestamp there too. Reproduced and checked in headless Chromium against a
+local stand-in with the same headers; installed on the New unit the same day,
+confirmed by the user.
+
 Status (2026-11-06): deployed and switched to port 80 (install-web.sh
 --switch); ZLG's zlg-httpd is off. Checked page by page against ZLG's
 server; the user confirmed everything in the browser.

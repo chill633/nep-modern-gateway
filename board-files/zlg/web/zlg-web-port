@@ -32,6 +32,7 @@
  *    jQuery UI 1.13 (patched by apt), jQuery Migrate, blockUI 2.70;
  *    Highcharts 2.3.3 -> 13; simpletooltip -> jQuery UI's tooltip;
  *    Modernizr dropped
+ *  - the Overview's panel positions and zoom: never from the browser's cache
  *  - "Last updated": no China offset (see zlg-chroot)
  *  - home/info, home/show (a database demo), maildebug and
  *    report/send are
@@ -236,6 +237,11 @@ function view_edits(string $v): string
 			=> '$(document).on("mouseenter mouseleave", $1,',
 		'~\$\(\s*("[^"]*"|\'[^\']*\')\s*\)\.live\(\s*("[^"]*"|\'[^\']*\')\s*,~'
 			=> '$(document).on($2, $1,',
+		/* the Overview loaded the panel positions and zoom from URLs the
+		   browser may cache for days, so changes made in Manage Layout
+		   didn't show; add the time to the URL, as Manage Layout does */
+		'~(static/local/zoom/"|\+\s*"_pos/")(\s*[,;])~'
+			=> '$1+ (new Date()).valueOf()$2',
 		/* "Last updated" showed server time minus China's offset */
 		'~new Date\(result\.(t|time)\*1000-28800000\)~' => 'new Date(result.$1*1000)',
 		'~updatet\.toLocaleString\(\)~' => 'updatet.toLocaleString(undefined,{timeZone:"UTC"})',
