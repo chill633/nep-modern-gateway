@@ -33,6 +33,7 @@
  *    Highcharts 2.3.3 -> 13; simpletooltip -> jQuery UI's tooltip;
  *    Modernizr dropped
  *  - the Overview's panel positions and zoom: never from the browser's cache
+ *  - the Overview's Modules count: modcount alone, not counted twice
  *  - "Last updated": no China offset (see zlg-chroot)
  *  - home/info, home/show (a database demo), maildebug and
  *    report/send are
@@ -219,7 +220,7 @@ function view_edits(string $v): string
 		/* the footer's version: this build's, not NEP's (NEP's
 		   /opt/config/version stays as it is for its own pages) */
 		'~<\?php echo file_get_contents\(\'/opt/config/version\'\);\s*\?>~'
-			=> 'Version 1.11-chill633',
+			=> 'Version 1.11.1-chill633',
 		/* jQuery 1.9 changed .attr() for form state: .attr("checked")
 		   and .attr("value") now return the HTML attribute, not the
 		   current state, so the status page's auto-refresh never ran and
@@ -255,6 +256,18 @@ function view_edits(string $v): string
 		$v = preg_replace('~(<script[^>]*>)~', '<style>.zlg-tooltip { background: #000; color: #fff; border: 1px solid #fff; ' .
 			'border-radius: 4px; font-size: 12px; padding: 4px 8px; box-shadow: none; }</style>' . "\n$1", $v, 1);
 	return $v;
+}
+
+/* The Overview's "Modules": NEP reads the count from modcount, then adds one
+   for every ID in plc_id.conf, the gateway's own included. modcount ends in
+   a newline: PHP 8 counts such a string up, so 22 modules showed as 45. */
+function modules_count_once(string $code): string
+{
+	$code = preg_replace('~^[ \t]*foreach\s*\(\s*\$plc_id\s+as\s+\$per_plc_id\s*\)\s*' .
+		'\{\s*if\s*\([^{}]*\)\s*\{\s*\$modnum\+\+;\s*\}\s*\}[ \t]*\r?\n~m', '', $code, -1, $c);
+	if ($c)
+		stat_add('Overview: Modules counted once', $c);
+	return $code;
 }
 
 /* ---- CodeIgniter 3.1.13 on PHP 8.4 ----------------------------------- */
@@ -437,6 +450,8 @@ foreach (['controllers', 'models', 'libraries', 'views'] as $d) {
 			$new = view_edits($new);
 		else
 			$new = php84_fixes($new);
+		if ($f === "$A/controllers/Status.php")
+			$new = modules_count_once($new);
 		if ($new !== $code)
 			put($f, $new);
 	}

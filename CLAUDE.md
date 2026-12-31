@@ -102,8 +102,9 @@ positions, and php -l can't catch a run-time-only error),
 port ZLG_WEB_PORT, 8080 until install-web.sh --switch). Deps pinned in
 fetch-deps.sh (deps/ is git-ignored).
 
-The footer shows "Version 1.11-chill633" (1.00 until 2026-11-15, 1.10 after
-the Configure page, 1.11 since 2026-12-25, after the Overview layout fix;
+The footer shows "Version 1.11.1-chill633" (1.00 until 2026-11-15, 1.10 after
+the Configure page, 1.11 since 2026-12-25, after the Overview layout fix,
+1.11.1 since 2026-12-31, after the Modules count fix;
 bumped at the user's request; zlg-web-port replaces the echo
 of NEP's /opt/config/version, which NEP's info and log pages still read).
 
@@ -130,6 +131,14 @@ heuristic up to ~10 % of the file's age: days). zlg-web-port now adds the
 timestamp there too. Reproduced and checked in headless Chromium against a
 local stand-in with the same headers; installed on the New unit the same day,
 confirmed by the user.
+
+Overview "Modules: 45" with 22 modules listed (2026-12-31, the user's
+report): modcount was right (22). NEP's status.php then adds one per ID line
+in plc_id.conf, Inverter0 (the gateway) included: 22 + 23. "22\n"++ counts
+on PHP 8 (reproduced); on PHP 5 it presumably did nothing (not run).
+zlg-web-port now removes that loop (modules_count_once); a before/after
+conversion of NEP's bundle differs only there. Installed on the New unit the
+same day: the page shows 22.
 
 Status (2026-11-06): deployed and switched to port 80 (install-web.sh
 --switch); ZLG's zlg-httpd is off. Checked page by page against ZLG's
