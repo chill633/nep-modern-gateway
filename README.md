@@ -706,6 +706,65 @@ systemctl list-units 'zlg*'
 * Only one system talks to the inverters at a time anyway: the board runs
   either the SD card or the NAND.
 
+### Fixing unreadable text on the display's energy graph pages
+
+On a gateway set up before 2027-01-01, the text on the display's **Today's**,
+**7 Days'**, **Monthly** and **Lifetime Energy** pages is far too large and
+overlaps. The display program sizes it by the screen's size in millimetres;
+`zlg-hmi.service` now gives it one that suits NEP's graphs. Images built and
+gateways set up from this version on have the fix. To apply just this change
+to a running gateway, you need a Linux or Mac computer on the same network
+and the password of the gateway's `debian` user. This is for gateways
+running this kit with NEP's software set up, not for NEP's factory system.
+Only the display restarts: inverter monitoring and the web pages keep
+running. Replace `<board>` with the gateway's IP address, for example
+`192.168.1.85`.
+
+1. Download the fixed file to your computer:
+
+   ```sh
+   curl -fL -o zlg-hmi.service https://raw.githubusercontent.com/chill633/nep-modern-gateway/ef3b9a9b31df4f1be8d496ebb74ca6d88ed47260/board-files/zlg/systemd/zlg-hmi.service
+   ```
+
+2. Check the download. This should print a line with
+   `mmWidth=480:mmHeight=272`; if it prints nothing, download it again:
+
+   ```sh
+   grep QWS_DISPLAY= zlg-hmi.service
+   ```
+
+3. Copy it to the gateway. On a first connection, answer `yes` to the
+   question about the host's authenticity once you're sure the address is
+   your gateway's:
+
+   ```sh
+   scp zlg-hmi.service debian@<board>:/tmp/
+   ```
+
+4. Back up the old file. You may be asked for the password twice, to log in
+   and for `sudo`. If it says `No such file or directory`, stop: NEP's
+   software isn't set up on that gateway.
+
+   ```sh
+   ssh -t debian@<board> 'sudo cp /etc/systemd/system/zlg-hmi.service /root/zlg-hmi.service.old'
+   ```
+
+5. Install the fix and restart the display. It goes blank briefly, and the
+   last line should say `active`:
+
+   ```sh
+   ssh -t debian@<board> 'sudo install -m 644 /tmp/zlg-hmi.service /etc/systemd/system/zlg-hmi.service && sudo systemctl daemon-reload && sudo systemctl restart zlg-hmi && systemctl is-active zlg-hmi'
+   ```
+
+6. Tap each of the four energy pages: the titles and labels should be a
+   normal size, and the graph should fill the page.
+
+To undo it:
+
+```sh
+ssh -t debian@<board> 'sudo cp /root/zlg-hmi.service.old /etc/systemd/system/zlg-hmi.service && sudo systemctl daemon-reload && sudo systemctl restart zlg-hmi'
+```
+
 ### 7a. The web interface on Debian's lighttpd and PHP 8.4
 
 ZLG's web server (lighttpd + PHP 5.4.12 from 2013, `zlg-httpd`) is no
