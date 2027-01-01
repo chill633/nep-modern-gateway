@@ -87,6 +87,22 @@ on (`ZLG_LOCAL_ONLY=1`, no cloud uploads).
   gateway-mqtt-nep; local web enabled; `gateway-pctrl` runs once with
   check_interval=0). Services skip programs a version lacks (ExecCondition).
 
+LCD graph pages (Today's, 7 days', Monthly, Lifetime Energy) illegible
+(2026-12-31/2027-01-01, the user's photos): text ~5x too large, the graph
+squeezed. gateway-hmi (Qt 4.8.6 QWS, Qwt 6.0) sizes the graphs' point-size
+fonts by the framebuffer's size in mm; the kernel reports the panel's real
+95x54 (device tree). No size at all (Qt then assumes 72 dpi) is still ~2.5x
+too large. zlg-hmi.service now sets QWS_DISPLAY=LinuxFb:mmWidth=480:
+mmHeight=272 (1 mm per pixel); buttons, Summary and Setting don't change.
+Reproduced and checked on the workstation with NEP's own binary: qemu-arm
+binfmt + bwrap over a copy of /srv/zlg's lib, usr/lib, usr/local and
+root/Gateway/phase_1, a preload faking /dev/fb0 (a file) and creating the
+missing shared memory, clicks through a FIFO as MouseMan. What ZLG's own
+kernel reported isn't known.
+Installed on the New unit 2027-01-01 (only /etc/systemd/system/
+zlg-hmi.service; a copy under /usr/local/share/zlg there, if any, and the
+spare still have the old one); the user confirmed all four pages.
+
 ## Web interface on Debian's lighttpd + PHP 8.4 (2026-11-06)
 
 board-files/zlg/web/ (README 7a): zlg-web-port (PHP, runs on the board)

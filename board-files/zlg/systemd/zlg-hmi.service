@@ -13,10 +13,14 @@ After=getty@tty1.service
 ExecCondition=/usr/local/sbin/zlg-chroot run / /bin/sh -c "test -e /root/Gateway/gateway-hmi"
 # ZLG's /etc/profile names the touch screen /dev/input/event1; here it is
 # found by its path, which doesn't depend on probe order.
+# QWS_DISPLAY: Qt sizes the graph pages' text by the display's size in mm.
+# With the panel's real 95x54 mm (from the device tree) it is about 5 times
+# too large; 1 mm per pixel gives the size NEP's graphs are laid out for.
 ExecStart=/usr/local/sbin/zlg-chroot run /root /bin/sh -c '\
 	. /etc/profile; \
 	ts=$$(ls /dev/input/by-path/*touchscreen*-event* 2>/dev/null | head -n 1); \
 	[ -n "$$ts" ] && export TSLIB_TSDEVICE=$$ts QWS_MOUSE_PROTO="Tslib:$$ts MouseMan:/dev/input/mice"; \
+	export QWS_DISPLAY=LinuxFb:mmWidth=480:mmHeight=272; \
 	rm -rf /tmp/qtembedded-*; \
 	exec /root/Gateway/gateway-hmi -qws'
 Restart=always
